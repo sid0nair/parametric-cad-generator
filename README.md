@@ -4,99 +4,93 @@
 [![Fusion 360](https://img.shields.io/badge/Fusion%20360-API-orange.svg)](https://www.autodesk.com/products/fusion-360/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20DB-green.svg)](https://www.trychroma.com/)
 
-> A proof-of-concept system that demonstrates AI-assisted CAD modification by converting natural language instructions into parametric updates in Fusion 360 using LLMs and vector databases.
+A proof-of-concept system for AI-assisted CAD modification. It converts natural language instructions into parametric updates in Autodesk Fusion 360 using large language models and a vector database of Fusion 360 API examples.
 
-Developed during my internship at **Philips India Ltd.** under the guidance of Prof. Amber Srivastava (IIT Delhi) and Dr. Amar Banerjee (Philips India Ltd.).
+Developed during an internship at Philips India Ltd., under the guidance of Prof. Amber Srivastava (IIT Delhi) and Dr. Amar Banerjee (Philips India Ltd.).
 
----
+## Overview
 
-## 🎯 Overview
+The project explores how natural language processing can streamline CAD workflows by automating simple parametric changes. Instead of editing a model manually, the user provides a text instruction, which the system converts into an executable Fusion 360 script.
 
-This project explores how natural language processing can streamline CAD workflows by automating simple parametric changes. Instead of manually editing CAD models, users can provide text instructions that are automatically converted into executable Fusion 360 scripts.
+Key capabilities:
 
-### Key Capabilities
+- **Natural language to JSON:** converts plain English instructions into structured JSON commands.
+- **Semantic code retrieval:** retrieves relevant Fusion 360 API examples from a ChromaDB vector database.
+- **Code generation:** generates Fusion 360 Python scripts with Qwen2.5-Coder.
+- **Parametric editing:** supports basic geometric operations such as cylinder creation and dimension changes.
 
-- 🗣️ **Natural Language to JSON**: Convert plain English instructions into structured JSON commands
-- 🔍 **Semantic Code Search**: Retrieve relevant Fusion 360 API examples using ChromaDB vector database
-- 🤖 **AI Code Generation**: Generate Python scripts using Qwen2.5-coder for Fusion 360 automation
-- ⚙️ **Parametric Editing**: Support for basic geometric operations like cylinder creation and dimension modifications
-
----
-
-## 🏗️ System Architecture
+## System Architecture
 
 ```
-Text Instruction → JSON Parser → Vector Search → Code Generator → Fusion 360 Script
+Text instruction -> JSON parser -> Vector search -> Code generator -> Fusion 360 script
 ```
 
-The system follows a modular pipeline:
+1. **Input:** the user provides an instruction, e.g. "create a cylinder diameter 40mm height 60mm".
+2. **JSON conversion:** the instruction is parsed into a structured JSON command.
+3. **Retrieval:** relevant Fusion 360 API examples are retrieved from the vector database.
+4. **Code generation:** the LLM generates an executable Python script conditioned on the retrieved examples.
+5. **Execution:** the script runs in Fusion 360 and performs the CAD operation.
 
-1. **Natural Language Input**: User provides instruction (e.g., "create a cylinder diameter 40mm height 60mm")
-2. **JSON Conversion**: Text is parsed into structured JSON format
-3. **Vector Database Query**: Relevant Fusion API code examples are retrieved semantically
-4. **Code Generation**: LLM generates executable Python code based on examples
-5. **Execution**: Generated script runs in Fusion 360 to perform the CAD operation
+Current scope:
 
-### Current Scope
+- Basic geometric edits (extrude, cut, simple parametric updates)
+- One script executed per operation
+- Not designed for complex assemblies
 
-- ✅ Basic geometric edits (extrude, cut, simple parametric updates)
-- ✅ Single-script execution per operation
-- ⚠️ Limited to simple features (not optimized for complex assemblies)
-
----
-
-## 📦 Installation
+## Installation
 
 ### Prerequisites
 
 - Python 3.8 or higher
 - [Autodesk Fusion 360](https://www.autodesk.com/products/fusion-360/) with Python scripting enabled
-- [Ollama](https://ollama.ai/) for local LLM execution
+- [Ollama](https://ollama.ai/) for running models locally
 
-### Setup Steps
+### Setup
 
-1. **Clone the repository**
+1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/fusion360-parametric-build.git
-   cd fusion360-parametric-build
+   git clone https://github.com/sid0nair/parametric-cad-generator.git
+   cd parametric-cad-generator
    ```
 
-2. **Install Python dependencies**
+2. Install Python dependencies:
    ```bash
    pip install chromadb requests
    ```
 
-3. **Setup Ollama and pull required models**
+3. Start Ollama and pull the required models:
    ```bash
    ollama serve
    ollama pull qwen2.5-coder:7b
    ollama pull gemma:4b
    ```
 
-4. **Initialize the vector database**
+4. Initialize the vector database:
    ```bash
+   cd "paramteric build/updation_pipeline/database_builder"
    python vector_db_setup.py
    python add_code.py
    ```
 
----
+## Usage
 
-## 🚀 Usage
-
-### Running the Pipeline
+Run the full pipeline:
 
 ```bash
+cd "paramteric build/updation_pipeline/qwen_bot"
 python integrated_fusion_generator.py
 ```
 
-### Example Workflow
+### Example
 
-**Input:**
+Input:
+
 ```
-"create a cylinder diameter 40mm height 60mm"
+create a cylinder diameter 40mm height 60mm
 ```
 
-**Generated JSON:**
+Generated JSON:
+
 ```json
 {
   "part": "cylinder",
@@ -107,98 +101,86 @@ python integrated_fusion_generator.py
 }
 ```
 
-**Result:** Fusion 360 executes the generated script and creates the specified cylinder.
+Result: Fusion 360 executes the generated script and creates the specified cylinder.
 
 ### Supported Operations
 
-- Creating basic geometric shapes (cylinders, boxes)
+- Creating basic shapes (cylinders, boxes)
 - Modifying parametric dimensions
-- Simple hole creation and diameter changes
+- Creating simple holes and changing their diameters
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-parametric_build/
-├── text_2_JSON.py                      # Natural language to JSON converter
-├── updation_pipeline/
-│   ├── database_builder/
-│   │   ├── vector_db_setup.py         # Setup ChromaDB
-│   │   ├── add_code.py                # Add examples to database
-│   │   ├── quick_add.py               # Quick code addition utility
-│   │   └── view_database.py           # Search and view database contents
-│   └── qwen_bot/
-│       ├── qwen_coder_bot.py          # JSON to Fusion code generation
-│       ├── integrated_fusion_generator.py  # Combined pipeline
-│       └── test.py                    # Basic validation tests
+parametric-cad-generator/
+├── paramteric build/
+│   └── updation_pipeline/
+│       ├── database_builder/
+│       │   ├── vector_db_setup.py             # Initializes ChromaDB
+│       │   ├── add_code.py                    # Adds code examples to the database
+│       │   ├── quick_add.py                   # Utility for adding individual snippets
+│       │   └── view_database.py               # Searches and inspects database contents
+│       ├── qwen_bot/
+│       │   ├── text_2_JSON.py                 # Natural language to JSON converter
+│       │   ├── qwen_coder_bot.py              # JSON to Fusion 360 code generation
+│       │   ├── integrated_fusion_generator.py # End-to-end pipeline
+│       │   └── test.py                        # Basic validation tests
+│       └── chromaDB/                          # Persisted vector database
+├── STL_to_voxel.ipynb
+├── diffusion_modelling.ipynb
+├── wala_implement.ipynb
+├── pais.py
 └── README.md
 ```
 
----
+## Core Components
 
-## 🔧 Core Components
+### Text-to-JSON Parser (`text_2_JSON.py`)
 
-### 1. Text-to-JSON Parser (`text_2_JSON.py`)
+Converts natural language instructions into structured JSON for downstream processing.
 
-Converts natural language instructions into structured JSON format for downstream processing.
-
-**Example:**
-- Input: `"change cylinder diameter to 25mm"`
+- Input: `change cylinder diameter to 25mm`
 - Output: `{"part": "cylinder", "parameter": "diameter", "new_value": 25, "unit": "mm"}`
 
-### 2. Vector Database (`database_builder/`)
+### Vector Database (`database_builder/`)
 
-ChromaDB-based storage system for Fusion 360 API code snippets, enabling semantic search for relevant examples.
+A ChromaDB store of Fusion 360 API code snippets that supports semantic search for relevant examples.
 
-**Files:**
-- `vector_db_setup.py` - Initialize ChromaDB
-- `add_code.py` - Add code examples to database
-- `quick_add.py` - Quick utility for adding snippets
-- `view_database.py` - Search and inspect database contents
+### Code Generator (`qwen_coder_bot.py`)
 
-### 3. Code Generator (`qwen_coder_bot.py`)
+Uses Qwen2.5-Coder to convert JSON instructions into executable Fusion 360 Python API code, with error handling and retry logic.
 
-Uses Qwen2.5-coder LLM to convert JSON instructions into executable Fusion 360 Python API code with error handling and retry logic.
+### Integrated Pipeline (`integrated_fusion_generator.py`)
 
-### 4. Integrated Pipeline (`integrated_fusion_generator.py`)
+Combines the components above into a single Fusion 360-compliant script that runs the full workflow from natural language input to CAD execution.
 
-Combines all components into a single Fusion 360-compliant script that handles the complete workflow from natural language to CAD execution.
+## Limitations
 
----
+This is a proof-of-concept prototype:
 
-## ⚠️ Current Limitations
+- Limited to basic geometric features; not suitable for complex assemblies
+- Small vector database populated with manually added examples
+- Basic error handling without advanced recovery
+- One script per operation, due to Fusion 360 runtime restrictions
 
-This is a **proof-of-concept prototype** with the following limitations:
+## Future Work
 
-- 🔸 Limited to basic geometric features (not suitable for complex assemblies)
-- 🔸 Small vector database with manually added examples
-- 🔸 Basic error handling (no advanced recovery mechanisms)
-- 🔸 Single-script execution per operation due to Fusion 360 runtime restrictions
----
+- Expand the vector database with comprehensive Fusion 360 API examples
+- Support complex assemblies and constraints
+- Add advanced error recovery and validation
+- Support multi-step operations
+- Integrate with CAD file version control
+- Provide a web interface
 
-## 🔮 Future Enhancements
+## Acknowledgements
 
-- [ ] Expand vector database with comprehensive Fusion API examples
-- [ ] Support for complex assemblies and constraints
-- [ ] Advanced error recovery and validation
-- [ ] Multi-step operation support
-- [ ] Integration with CAD file version control
-- [ ] Web interface for easier interaction
+This project was developed during an internship at Philips India Ltd., under the guidance of:
 
----
+- Prof. Amber Srivastava, IIT Delhi
+- Dr. Amar Banerjee, Scientist, AI Innovation, Philips India Ltd.
 
-## 🙏 Acknowledgements
+The approach is inspired by Adaptive RAG for CAD (Neil Patel, 2025) and explores its adaptation to real-world parametric CAD updates.
 
-This project was developed as part of my internship at **Philips India Ltd.** under the guidance of:
-
-- **Prof. Amber Srivastava** - IIT Delhi
-- **Dr. Amar Banerjee** - Scientist, AI Innovation, Philips India Ltd.
-
-Inspired by **Adaptive RAG for CAD** (Neil Patel, 2025), this work explores its adaptation for real-world parametric CAD updates.
-
----
-
-## 📄 License
+## License
 
 This project is part of academic research conducted at IIT Delhi and Philips India Ltd.
